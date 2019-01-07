@@ -1,13 +1,14 @@
 ## Run an image
 
-`docker run -d -e PASSWORD=pwd_rstudio -p 8787:8787 --name rocker-tm asachet/rocker-tidymodels`
+`docker run -d --rm -e PASSWORD=pwd_rstudio -p 8787:8787 --name rocker-tm asachet/rocker-tidymodels`
 
-Access rstudio at `<container ip>:8787`. The container ip can be found using    
-`docker-machine ip default`     
-or    
-`docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' rocker-tm`.
+Using `-d --rm` creates a detached ephemeral container which gets deleted when stopped.
 
-On subsequent runs, use `docker start rocker-tm`
+Access rstudio in your browser at `<container ip>:8787`. The container ip can be found using `docker-machine ip default` or `docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' rocker-tm`.
+
+Stop the container with `docker stop rocker-tm`. This will also delete the container if the `--rm` flag was used.
+
+If you run the image without `--rm`, the container is not deleted and can get restarted with `docker start rocker-tm`.
 
 ## Map a volume with `-v`
 
@@ -25,6 +26,6 @@ To access a shiny app running in the container (e.g. a `shinystan` dashboard), y
 
 `options(shiny.host = "0.0.0.0")`
 
-3) Expose the port when running the image with `-p 9999:9999` 
+3) Expose the port when running the image with `-p 9999:9999` (in addition to `-p 8787:8787`)
 
 4) `runApp` (and by extension `launch_shinystan`) will now use the host and port specified. Access the app running in the container at `<container ip>:9999`.
